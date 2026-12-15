@@ -4444,6 +4444,13 @@ video {
   box-shadow: 0 14px 28px rgb(13 74 50 / 30%);
 }
 
+/* Keep the floating login button clear of the AI concierge launcher. */
+@media (min-width: 901px) {
+  .staff-login-float {
+    bottom: 92px;
+  }
+}
+
 .language-toggle {
   position: relative;
   display: inline-flex;
@@ -7330,7 +7337,9 @@ dialog.recovery-dialog::backdrop {
   box-shadow:
     inset 0 0 0 2px rgb(255 255 255 / 22%),
     0 0 18px rgb(216 247 106 / 35%);
-  animation: assistant-spin 6s linear infinite;
+  animation:
+    assistant-spin 6s linear infinite,
+    assistant-halo 3.4s ease-in-out infinite;
 }
 .assistant-launcher-core {
   width: 12px;
@@ -7358,6 +7367,11 @@ dialog.recovery-dialog::backdrop {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+@property --assistant-glow {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
 .assistant-panel {
   position: fixed;
   z-index: 13;
@@ -7379,6 +7393,33 @@ dialog.recovery-dialog::backdrop {
   color: #edf8ed;
   backdrop-filter: blur(22px);
   animation: assistant-panel-in 0.28s cubic-bezier(0.2, 1, 0.3, 1) both;
+}
+.assistant-panel::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--assistant-glow, 0deg),
+    rgb(216 247 106 / 85%),
+    rgb(47 179 122 / 70%),
+    rgb(139 92 246 / 62%),
+    rgb(240 168 60 / 72%),
+    rgb(216 247 106 / 85%)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.55;
+  pointer-events: none;
+  animation: assistant-glow-shift 9s linear infinite;
 }
 .assistant-header {
   display: flex;
@@ -7463,11 +7504,42 @@ dialog.recovery-dialog::backdrop {
   white-space: pre-line;
 }
 .assistant-message-bot {
+  --assistant-accent: 216 247 106;
   align-self: flex-start;
-  border: 1px solid rgb(255 255 255 / 8%);
+  border: 1px solid rgb(var(--assistant-accent) / 20%);
   border-bottom-left-radius: 4px;
-  background: rgb(255 255 255 / 8%);
-  color: #ddecdf;
+  background:
+    linear-gradient(135deg, rgb(var(--assistant-accent) / 15%), rgb(var(--assistant-accent) / 5%));
+  box-shadow: inset 2px 0 0 rgb(var(--assistant-accent) / 65%);
+  color: #e8f5ea;
+}
+.assistant-message-bot[data-accent="amber"] {
+  --assistant-accent: 240 180 60;
+}
+.assistant-message-bot[data-accent="rose"] {
+  --assistant-accent: 251 113 133;
+}
+.assistant-message-bot[data-accent="violet"] {
+  --assistant-accent: 167 139 250;
+}
+.assistant-message-bot[data-accent="teal"] {
+  --assistant-accent: 45 212 191;
+}
+.assistant-message-bot[data-accent="sky"] {
+  --assistant-accent: 96 165 250;
+}
+.assistant-message-bot[data-accent="cyan"] {
+  --assistant-accent: 34 211 238;
+}
+.assistant-message-bot[data-accent="gold"] {
+  --assistant-accent: 250 204 21;
+}
+.assistant-message-bot .assistant-links a {
+  border-color: rgb(var(--assistant-accent) / 30%);
+  background: rgb(var(--assistant-accent) / 12%);
+}
+.assistant-message-bot .assistant-links a:hover {
+  background: rgb(var(--assistant-accent) / 22%);
 }
 .assistant-message-user {
   align-self: flex-end;
@@ -7823,6 +7895,28 @@ dialog.recovery-dialog::backdrop {
     transform: rotate(360deg);
   }
 }
+@keyframes assistant-glow-shift {
+  to {
+    --assistant-glow: 360deg;
+  }
+}
+@keyframes assistant-halo {
+  0% {
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255 / 22%),
+      0 0 18px rgb(216 247 106 / 35%);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255 / 30%),
+      0 0 26px rgb(216 247 106 / 60%);
+  }
+  100% {
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255 / 22%),
+      0 0 18px rgb(216 247 106 / 35%);
+  }
+}
 @keyframes assistant-panel-in {
   from {
     opacity: 0;
@@ -7862,7 +7956,8 @@ dialog.recovery-dialog::backdrop {
   }
   .assistant-launcher-orb,
   .assistant-header-orb,
-  .auth-concierge-orb {
+  .auth-concierge-orb,
+  .assistant-panel::before {
     animation: none;
   }
   .app-page,

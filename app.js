@@ -3539,39 +3539,47 @@ const ASSISTANT_RULES = [
   {
     key: "assistantBooking",
     page: "booking",
+    accent: "lime",
     words: ["book", "booking", "stadium", "pitch", "field", "price", "pricing", "hour", "schedule", "កក់", "ទីលាន", "ម៉ោង", "តម្លៃ"],
   },
   {
     key: "assistantShop",
     page: "shop",
+    accent: "amber",
     words: ["shop", "store", "bookstore", "book", "drink", "water", "snack", "product", "merch", "buy", "shirt", "ហាង", "សៀវភៅ", "ភេសជ្ជៈ", "ទិញ", "សម្ភារៈ"],
   },
   {
     key: "assistantRecovery",
     page: "recovery",
+    accent: "rose",
     words: ["password", "forgot", "recover", "recovery", "reset", "login", "sign in", "signin", "locked", "ពាក្យសម្ងាត់", "បំភ្លេច", "សង្គ្រោះ"],
   },
   {
     key: "assistantRoles",
+    accent: "violet",
     words: ["role", "roles", "owner", "admin", "developer", "coach", "captain", "manager", "permission", "access", "តួនាទី", "ម្ចាស់", "គ្រូបង្វឹក", "អ្នកគ្រប់គ្រង"],
   },
   {
     key: "assistantContact",
     links: true,
+    accent: "teal",
     words: ["contact", "phone", "telegram", "facebook", "tiktok", "map", "location", "email", "call", "address", "ទំនាក់ទំនង", "ទូរស័ព្ទ", "អ៊ីមែល", "ផែនទី", "អាសយដ្ឋាន"],
   },
   {
     key: "assistantTeams",
     page: "teams",
+    accent: "sky",
     words: ["team", "teams", "roster", "member", "members", "player", "players", "squad", "create", "ក្រុម", "កីឡាករ", "សមាជិក"],
   },
   {
     key: "assistantAccount",
     page: "account",
+    accent: "cyan",
     words: ["account", "profile", "logout", "sign out", "គណនី", "ប្រវត្តិរូប"],
   },
   {
     key: "assistantGreeting",
+    accent: "gold",
     words: ["hello", "hi", "hey", "sunny", "សួស្តី", "ជំនួយ"],
   },
 ];
@@ -3609,63 +3617,71 @@ function renderAssistantChips() {
   }
 }
 
+function createAssistantBubble(message) {
+  const bubble = document.createElement("article");
+  bubble.className = `assistant-message assistant-message-${message.role}`;
+  if (message.accent) bubble.dataset.accent = message.accent;
+  const copy = document.createElement("p");
+  copy.textContent = message.text;
+  bubble.append(copy);
+  if (message.links) {
+    const links = document.createElement("div");
+    links.className = "assistant-links";
+    const phone = primaryPhone();
+    const entries = [
+      ...(Array.isArray(CONTACT_INFO.telegrams)
+        ? CONTACT_INFO.telegrams.map((telegram) => ({
+            href: telegram.url,
+            label: `${telegram.label} · ${t(telegram.role === "owner" ? "contactOwner" : "contactAdmin")}`,
+          }))
+        : []),
+      phone ? { href: `tel:${phone.tel}`, label: phone.label } : null,
+      CONTACT_INFO.email ? { href: `mailto:${CONTACT_INFO.email}`, label: t("contactEmail") } : null,
+    ].filter(Boolean);
+    for (const entry of entries) {
+      const link = document.createElement("a");
+      link.href = entry.href;
+      link.textContent = entry.label;
+      if (!entry.href.startsWith("tel:") && !entry.href.startsWith("mailto:")) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+      links.append(link);
+    }
+    bubble.append(links);
+  }
+  if (message.page) {
+    const action = document.createElement("button");
+    action.type = "button";
+    action.className = "assistant-action";
+    action.dataset.assistantPage = message.page;
+    action.textContent = `${t("assistantOpen", { page: assistantPageLabel(message.page) })}`;
+    bubble.append(action);
+  }
+  return bubble;
+}
+
 function renderAssistantMessages() {
   const log = document.querySelector("#assistant-messages");
   if (!log) return;
   log.replaceChildren();
-  for (const message of assistantHistory) {
-    const bubble = document.createElement("article");
-    bubble.className = `assistant-message assistant-message-${message.role}`;
-    const copy = document.createElement("p");
-    copy.textContent = message.text;
-    bubble.append(copy);
-    if (message.links) {
-      const links = document.createElement("div");
-      links.className = "assistant-links";
-      const phone = primaryPhone();
-      const entries = [
-        ...(Array.isArray(CONTACT_INFO.telegrams)
-          ? CONTACT_INFO.telegrams.map((telegram) => ({
-              href: telegram.url,
-              label: `${telegram.label} · ${t(telegram.role === "owner" ? "contactOwner" : "contactAdmin")}`,
-            }))
-          : []),
-        phone ? { href: `tel:${phone.tel}`, label: phone.label } : null,
-        CONTACT_INFO.email ? { href: `mailto:${CONTACT_INFO.email}`, label: t("contactEmail") } : null,
-      ].filter(Boolean);
-      for (const entry of entries) {
-        const link = document.createElement("a");
-        link.href = entry.href;
-        link.textContent = entry.label;
-        if (!entry.href.startsWith("tel:") && !entry.href.startsWith("mailto:")) {
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-        }
-        links.append(link);
-      }
-      bubble.append(links);
-    }
-    if (message.page) {
-      const action = document.createElement("button");
-      action.type = "button";
-      action.className = "assistant-action";
-      action.dataset.assistantPage = message.page;
-      action.textContent = `${t("assistantOpen", { page: assistantPageLabel(message.page) })}`;
-      bubble.append(action);
-    }
-    log.append(bubble);
-  }
+  for (const message of assistantHistory) log.append(createAssistantBubble(message));
   log.scrollTop = log.scrollHeight;
 }
 
 function addAssistantMessage(role, text, options = {}) {
-  assistantHistory.push({
+  const message = {
     role,
     text,
     links: Boolean(options.links),
     page: options.page || "",
-  });
-  renderAssistantMessages();
+    accent: options.accent || "",
+  };
+  assistantHistory.push(message);
+  const log = document.querySelector("#assistant-messages");
+  if (!log) return;
+  log.append(createAssistantBubble(message));
+  log.scrollTop = log.scrollHeight;
 }
 
 function assistantSignInRequired() {
@@ -3717,27 +3733,22 @@ function assistantAnswer(raw) {
   if (!text) return;
   addAssistantMessage("user", text);
   document.querySelector("#assistant-input").value = "";
-  const log = document.querySelector("#assistant-messages");
-  const typing = document.createElement("article");
-  typing.className = "assistant-message assistant-message-bot assistant-typing";
-  typing.innerHTML = "<span></span><span></span><span></span>";
-  log.append(typing);
-  log.scrollTop = log.scrollHeight;
   const lowered = text.toLowerCase();
-  window.setTimeout(() => {
-    typing.remove();
-    const rule = ASSISTANT_RULES.find((item) =>
-      item.words.some((word) => assistantHasWord(lowered, word)),
-    );
-    if (!rule) {
-      addAssistantMessage("bot", t("assistantFallback"), { links: true });
-      return;
-    }
-    addAssistantMessage("bot", t(rule.key), {
-      links: Boolean(rule.links),
-      page: rule.page || "",
+  const rule = ASSISTANT_RULES.find((item) =>
+    item.words.some((word) => assistantHasWord(lowered, word)),
+  );
+  if (!rule) {
+    addAssistantMessage("bot", t("assistantFallback"), {
+      links: true,
+      accent: "gold",
     });
-  }, 420);
+    return;
+  }
+  addAssistantMessage("bot", t(rule.key), {
+    links: Boolean(rule.links),
+    page: rule.page || "",
+    accent: rule.accent,
+  });
 }
 
 function setAssistantOpen(open) {
