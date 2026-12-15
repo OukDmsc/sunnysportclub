@@ -1,4 +1,10 @@
-const { getConfig, json, requireAccount, fail } = require("../_lib/auth");
+const {
+  getConfig,
+  json,
+  requireAccount,
+  failUpstream,
+  fail,
+} = require("../_lib/auth");
 
 module.exports = async (req, res) => {
   if (req.method !== "GET") return fail(res, 405, "method_not_allowed");
@@ -10,7 +16,6 @@ module.exports = async (req, res) => {
     if (!session) return fail(res, 401, "invalid_session");
     return json(res, 200, { account: session.account });
   } catch (error) {
-    console.error("session failed", error.message);
-    return fail(res, 500, "server_error");
+    return failUpstream(res, "session failed", error);
   }
 };

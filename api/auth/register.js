@@ -16,6 +16,8 @@ const {
   profileOf,
   signSession,
   rateLimitHit,
+  rateLimited,
+  failUpstream,
   fail,
 } = require("../_lib/auth");
 
@@ -32,7 +34,7 @@ module.exports = async (req, res) => {
   }
 
   if (rateLimitHit(`register:${getIp(req)}`, 8, 30 * 60 * 1000)) {
-    return fail(res, 429, "rate_limited");
+    return rateLimited(res, 30 * 60);
   }
 
   const name = String(body.name || "").trim().slice(0, 80);
@@ -100,7 +102,6 @@ module.exports = async (req, res) => {
       account,
     });
   } catch (error) {
-    console.error("register failed", error.message);
-    return fail(res, 500, "server_error");
+    return failUpstream(res, "register failed", error);
   }
 };

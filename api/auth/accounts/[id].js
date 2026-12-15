@@ -8,6 +8,7 @@ const {
   profileOf,
   isAdminAccount,
   coachTeams,
+  failUpstream,
   fail,
 } = require("../../_lib/auth");
 
@@ -44,7 +45,13 @@ module.exports = async (req, res) => {
       if (password.length < 8 || password.length > 128) {
         return fail(res, 400, "weak_password");
       }
-      const updated = await updateUser(cfg, id, { password });
+      const updated = await updateUser(cfg, id, {
+        password,
+        appMetadata: {
+          sessionVersion: (Number(target.sessionVersion) || 0) + 1,
+          passwordUpdatedAt: new Date().toISOString(),
+        },
+      });
       return json(res, 200, { account: profileOf(updated) });
     }
 
@@ -89,7 +96,6 @@ module.exports = async (req, res) => {
     });
     return json(res, 200, { account: profileOf(updated) });
   } catch (error) {
-    console.error("account update failed", error.message);
-    return fail(res, 500, "server_error");
+    return failUpstream(res, "account update failed", error);
   }
 };

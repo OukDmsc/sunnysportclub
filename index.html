@@ -2057,8 +2057,8 @@ Dara Vann</code>
         </button>
       </div>
       <p class="dialog-description" data-i18n="recoveryIntro">
-        Enter your username, email or phone. We'll send a one-time code to the
-        email or phone number on your account.
+        Enter your username, email or phone. Send a one-time code to your
+        registered contact, or enter a backup recovery code saved in My Account.
       </p>
       <form id="recovery-form" novalidate>
         <label class="form-field"
@@ -2079,15 +2079,19 @@ Dara Vann</code>
         >
           Send verification code
         </button>
-        <div id="recovery-password-fields" hidden>
+        <p class="form-hint" id="recovery-code-hint" data-i18n="recoveryCodeHintText">
+          Enter the 6-digit code from your email or SMS, or a saved backup
+          recovery code.
+        </p>
+        <div id="recovery-password-fields">
           <label class="form-field"
             ><span data-i18n="recoveryCode">Verification code</span
             ><input
               id="recovery-code"
               type="text"
-              inputmode="numeric"
               autocomplete="one-time-code"
               maxlength="64"
+              aria-describedby="recovery-code-hint"
               required
           /></label>
           <label class="form-field"
@@ -2108,19 +2112,15 @@ Dara Vann</code>
               autocomplete="new-password"
               required
           /></label>
-          <p class="form-success" data-i18n="recoveryLegacy">
-            A previously saved recovery code can also be used here.
-          </p>
         </div>
         <p class="form-error" id="recovery-error" role="alert" hidden></p>
-        <p class="form-success" id="recovery-success" hidden></p>
+        <p class="form-success" id="recovery-success" role="status" hidden></p>
         <div class="dialog-actions">
           <button
             class="button button-primary"
             id="recovery-submit"
             type="submit"
             data-i18n="recoverySubmit"
-            hidden
           >
             Set new password
           </button>

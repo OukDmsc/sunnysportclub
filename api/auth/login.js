@@ -9,6 +9,8 @@ const {
   signSession,
   rateLimitHit,
   resetRateLimit,
+  rateLimited,
+  failUpstream,
   fail,
 } = require("../_lib/auth");
 
@@ -30,7 +32,7 @@ module.exports = async (req, res) => {
 
   const bucketKey = `login:${getIp(req)}:${identifier.toLowerCase()}`;
   if (rateLimitHit(bucketKey, 12, 10 * 60 * 1000)) {
-    return fail(res, 429, "rate_limited");
+    return rateLimited(res, 10 * 60);
   }
 
   try {
@@ -48,7 +50,6 @@ module.exports = async (req, res) => {
       account,
     });
   } catch (error) {
-    console.error("login failed", error.message);
-    return fail(res, 500, "server_error");
+    return failUpstream(res, "login failed", error);
   }
 };

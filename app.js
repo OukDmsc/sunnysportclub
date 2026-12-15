@@ -556,18 +556,21 @@ const TRANSLATIONS = {
     recoveryCodeInvalid: "That recovery code is not correct.",
     forgotPassword: "Forgot password?",
     recoveryTitle: "Recover your account",
-    recoveryIntro: "Enter your username, email or phone. We'll send a one-time code to the email or phone number on your account.",
+    recoveryIntro: "Enter your username, email or phone. Send a one-time code to your registered contact, or enter a backup recovery code saved in My Account.",
     recoveryIdentifier: "Username, email or phone",
     recoveryCode: "Email/SMS verification code or recovery code",
     recoverySendCode: "Send verification code",
-    recoveryCodeSent: "If this account has a registered email or phone number, a verification code has been sent.",
-    recoveryLegacy: "A previously saved recovery code can also be used here.",
+    recoveryCodeSent: "If this account has a registered email or phone number, a code has been sent. It expires in 10 minutes. Check your spam folder too.",
+    recoveryLegacy: "You can also enter a backup recovery code saved in My Account.",
     recoveryCodeHint: "Your private recovery code",
+    recoveryCodeHintText: "Enter the 6-digit code from your email or SMS, or a saved backup recovery code.",
+    recoveryResendIn: "Resend in {seconds}s",
+    recoveryCodeExpires: "Codes expire 10 minutes after they are sent.",
     recoveryNewPassword: "New password",
     recoveryConfirm: "Confirm new password",
     recoverySubmit: "Reset password",
     recoverySuccess: "Password updated. Sign in with your new password.",
-    recoveryInvalid: "The details do not match. Check your code and try again.",
+    recoveryInvalid: "The code is incorrect or expired. Check it and try again.",
     recoveryOnlineOnly: "Online password recovery is unavailable in file mode. Contact the owner or an admin on Telegram or by phone.",
     recoveryUnavailable: "Recovery is unavailable right now. Contact the club on Telegram.",
     resetPassword: "Reset password",
@@ -588,7 +591,7 @@ const TRANSLATIONS = {
     assistantGreeting: "Hi! I'm Sunny, your club concierge. I can help with stadium booking, the shop, accounts and recovery, teams, or contacting the club.",
     assistantBooking: "Open the Booking tab to pick a date and time. Weekdays are $10/hour from 7:30 AM to 5 PM and $15/hour from 5 PM to 8 PM. Weekends are $15/hour and $20/hour. The pitch closes at 8 PM.",
     assistantShop: "The Shop tab previews bookstore items, drinks and club gear. Online ordering is coming — use the Telegram link to reserve today.",
-    assistantRecovery: "If you forgot your password, tap “Forgot password?” on the sign-in screen. You need the recovery code you saved in My Account. An owner or admin can also reset it.",
+    assistantRecovery: "If you forgot your password, tap “Forgot password?” on the sign-in screen. We can send a code to your registered email or phone, or you can use a backup recovery code saved in My Account. An owner or admin can also reset it.",
     assistantRoles: "The club owner, developers and admins manage access. Team roles are Coach, Team Captain and Team Manager. Ask the owner or an admin if you need access or a role change.",
     assistantContact: "You can reach the club by phone, Telegram, Facebook or the map. Open the contact section at the bottom of the home page.",
     assistantTeams: "Browse the public team directory from Home and open any team to see its public roster. Authorized staff can sign in to manage teams.",
@@ -1029,18 +1032,21 @@ const TRANSLATIONS = {
     recoveryCodeInvalid: "កូដសង្គ្រោះនេះមិនត្រឹមត្រូវទេ។",
     forgotPassword: "បំភ្លេចពាក្យសម្ងាត់?",
     recoveryTitle: "សង្គ្រោះគណនីរបស់អ្នក",
-    recoveryIntro: "បញ្ចូលឈ្មោះអ្នកប្រើ អ៊ីមែល ឬទូរស័ព្ទ។ យើងនឹងផ្ញើកូដទៅអ៊ីមែល ឬលេខទូរស័ព្ទដែលភ្ជាប់នឹងគណនី។",
+    recoveryIntro: "បញ្ចូលឈ្មោះអ្នកប្រើ អ៊ីមែល ឬទូរស័ព្ទ។ ផ្ញើកូដម្តងទៅអាសយដ្ឋានដែលបានចុះឈ្មោះ ឬបញ្ចូលកូដសង្គ្រោះបម្រុងដែលបានរក្សាទុកក្នុងគណនីរបស់ខ្ញុំ។",
     recoveryIdentifier: "ឈ្មោះអ្នកប្រើ អ៊ីមែល ឬទូរស័ព្ទ",
     recoveryCode: "កូដផ្ទៀងផ្ទាត់អ៊ីមែល/SMS ឬកូដសង្គ្រោះ",
     recoverySendCode: "ផ្ញើកូដផ្ទៀងផ្ទាត់",
-    recoveryCodeSent: "ប្រសិនបើគណនីនេះមានអ៊ីមែល ឬលេខទូរស័ព្ទ កូដផ្ទៀងផ្ទាត់ត្រូវបានផ្ញើហើយ។",
-    recoveryLegacy: "អ្នកក៏អាចប្រើកូដសង្គ្រោះដែលបានរក្សាទុកពីមុនបានដែរ។",
+    recoveryCodeSent: "ប្រសិនបើគណនីនេះមានអ៊ីមែល ឬលេខទូរស័ព្ទ កូដមួយត្រូវបានផ្ញើហើយ។ វាផុតកំណត់ក្នុងរយៈពេល 10 នាទី។ សូមពិនិត្យថតសារឥតបានការផងដែរ។",
+    recoveryLegacy: "អ្នកក៏អាចបញ្ចូលកូដសង្គ្រោះបម្រុងដែលបានរក្សាទុកក្នុងគណនីរបស់ខ្ញុំបានដែរ។",
     recoveryCodeHint: "កូដសង្គ្រោះឯកជនរបស់អ្នក",
+    recoveryCodeHintText: "បញ្ចូលកូដ 6 ខ្ទង់ពីអ៊ីមែល ឬ SMS ឬកូដសង្គ្រោះបម្រុងដែលបានរក្សាទុក។",
+    recoveryResendIn: "ផ្ញើឡើងវិញក្នុង {seconds} វិនាទី",
+    recoveryCodeExpires: "កូដផុតកំណត់ 10 នាទីបន្ទាប់ពីផ្ញើ។",
     recoveryNewPassword: "ពាក្យសម្ងាត់ថ្មី",
     recoveryConfirm: "បញ្ជាក់ពាក្យសម្ងាត់ថ្មី",
     recoverySubmit: "កំណត់ពាក្យសម្ងាត់ឡើងវិញ",
     recoverySuccess: "បានធ្វើបច្ចុប្បន្នភាពពាក្យសម្ងាត់។ សូមចូលដោយពាក្យសម្ងាត់ថ្មី។",
-    recoveryInvalid: "ព័ត៌មានមិនត្រូវគ្នាទេ។ សូមពិនិត្យកូដ ហើយព្យាយាមម្តងទៀត។",
+    recoveryInvalid: "កូដមិនត្រឹមត្រូវ ឬផុតកំណត់។ សូមពិនិត្យ ហើយព្យាយាមម្តងទៀត។",
     recoveryOnlineOnly: "ការសង្គ្រោះតាមអ៊ីនធឺណិតមិនដំណើរការក្នុងរបៀបឯកសារទេ។ សូមទាក់ទងម្ចាស់ ឬអ្នកគ្រប់គ្រងតាម Telegram ឬទូរស័ព្ទ។",
     recoveryUnavailable: "មិនអាចសង្គ្រោះបានទេឥឡូវ។ សូមទាក់ទងក្លឹបតាម Telegram។",
     resetPassword: "កំណត់ពាក្យសម្ងាត់ឡើងវិញ",
@@ -1061,7 +1067,7 @@ const TRANSLATIONS = {
     assistantGreeting: "សួស្តី! ខ្ញុំគឺ Sunny ជំនួយការក្លឹបរបស់អ្នក។ ខ្ញុំអាចជួយអំពីការកក់ទីលាន ហាង គណនី ការសង្គ្រោះ ក្រុម ឬការទាក់ទងក្លឹប។",
     assistantBooking: "បើកផ្ទាំងកក់ទីលាន ដើម្បីជ្រើសរើសកាលបរិច្ឆេទ និងម៉ោង។ ថ្ងៃធ្វើការ 10 ដុល្លារ/ម៉ោង ពី 7:30 ដល់ 17:00 និង 15 ដុល្លារ/ម៉ោង ពី 17:00 ដល់ 20:00។ ចុងសប្តាហ៍ 15 និង 20 ដុល្លារ/ម៉ោង។ ទីលានបិទម៉ោង 20:00។",
     assistantShop: "ផ្ទាំងហាងបង្ហាញសៀវភៅ ភេសជ្ជៈ និងសម្ភារៈក្លឹប។ ការបញ្ជាទិញអនឡាញនឹងមកដល់ — សូមប្រើតំណ Telegram ដើម្បីកក់ថ្ងៃនេះ។",
-    assistantRecovery: "ប្រសិនបើអ្នកបំភ្លេចពាក្យសម្ងាត់ សូមចុច “បំភ្លេចពាក្យសម្ងាត់?” នៅផ្ទាំងចូល។ អ្នកត្រូវការកូដសង្គ្រោះដែលបានរក្សាទុកក្នុងគណនីរបស់ខ្ញុំ។ ម្ចាស់ ឬអ្នកគ្រប់គ្រងក៏អាចកំណត់វាឡើងវិញបាន។",
+    assistantRecovery: "ប្រសិនបើអ្នកបំភ្លេចពាក្យសម្ងាត់ សូមចុច “បំភ្លេចពាក្យសម្ងាត់?” នៅផ្ទាំងចូល។ យើងនឹងផ្ញើកូដទៅអ៊ីមែល ឬទូរស័ព្ទរបស់អ្នក ឬអ្នកអាចប្រើកូដសង្គ្រោះបម្រុងដែលបានរក្សាទុក។ ម្ចាស់ ឬអ្នកគ្រប់គ្រងក៏អាចកំណត់វាឡើងវិញបាន។",
     assistantRoles: "ម្ចាស់ក្លឹប អ្នកអភិវឌ្ឍន៍ និងអ្នកគ្រប់គ្រង គ្រប់គ្រងសិទ្ធិចូលប្រើ។ តួនាទីក្នុងក្រុមមាន គ្រូបង្វឹក ប្រធានក្រុម និងអ្នកគ្រប់គ្រងក្រុម។ សូមសួរម្ចាស់ ឬអ្នកគ្រប់គ្រង ប្រសិនបើអ្នកត្រូវការសិទ្ធិ ឬការផ្លាស់ប្តូរតួនាទី។",
     assistantContact: "អ្នកអាចទាក់ទងក្លឹបតាមទូរស័ព្ទ Telegram Facebook ឬផែនទី។ បើកផ្នែកទំនាក់ទំនងនៅខាងក្រោមទំព័រដើម។",
     assistantTeams: "ស្វែងរកបញ្ជីក្រុមសាធារណៈពីផ្ទាំងដើម ហើយបើកក្រុមណាមួយដើម្បីមើលបញ្ជីសមាជិកសាធារណៈ។ បុគ្គលិកដែលមានសិទ្ធិអាចចូលដើម្បីគ្រប់គ្រងក្រុម។",
@@ -3335,12 +3341,40 @@ async function setRecoveryCode(event) {
   error.hidden = false;
 }
 
+let recoveryResendTimer = 0;
+
+function stopRecoveryResendCountdown() {
+  if (recoveryResendTimer) {
+    window.clearInterval(recoveryResendTimer);
+    recoveryResendTimer = 0;
+  }
+  const button = document.querySelector("#recovery-send-code");
+  if (!button) return;
+  button.disabled = false;
+  button.textContent = t("recoverySendCode");
+}
+
+function startRecoveryResendCountdown(seconds) {
+  stopRecoveryResendCountdown();
+  const button = document.querySelector("#recovery-send-code");
+  let remaining = Math.max(1, Math.round(Number(seconds) || 60));
+  button.disabled = true;
+  const tick = () => {
+    if (remaining <= 0) {
+      stopRecoveryResendCountdown();
+      return;
+    }
+    button.textContent = t("recoveryResendIn", { seconds: remaining });
+    remaining -= 1;
+  };
+  tick();
+  recoveryResendTimer = window.setInterval(tick, 1000);
+}
+
 function openRecoveryDialog(prefill = "") {
   const dialog = document.querySelector("#recovery-dialog");
   document.querySelector("#recovery-form").reset();
-  document.querySelector("#recovery-password-fields").hidden = true;
-  document.querySelector("#recovery-send-code").hidden = false;
-  document.querySelector("#recovery-submit").hidden = true;
+  stopRecoveryResendCountdown();
   document.querySelector("#recovery-error").hidden = true;
   document.querySelector("#recovery-success").hidden = true;
   document.querySelector("#recovery-identifier").value = prefill || "";
@@ -3365,16 +3399,17 @@ async function sendRecoveryCode() {
   }
 
   sendButton.disabled = true;
+  let cooldownStarted = false;
   try {
     const result = await authRequest("/recovery/request", {
       method: "POST",
       body: { identifier },
     });
     if (result.ok) {
-      document.querySelector("#recovery-password-fields").hidden = false;
-      document.querySelector("#recovery-submit").hidden = false;
       success.textContent = t("recoveryCodeSent");
       success.hidden = false;
+      startRecoveryResendCountdown(result.payload?.resendAfter || 60);
+      cooldownStarted = true;
       document.querySelector("#recovery-code").focus();
       return;
     }
@@ -3389,7 +3424,7 @@ async function sendRecoveryCode() {
     }
     error.hidden = false;
   } finally {
-    sendButton.disabled = false;
+    if (!cooldownStarted) sendButton.disabled = false;
   }
 }
 
@@ -3421,6 +3456,8 @@ async function submitRecovery(event) {
     if (result.ok) {
       success.textContent = t("recoverySuccess");
       success.hidden = false;
+      stopRecoveryResendCountdown();
+      logout();
       document.querySelector("#auth-username").value = identifier;
       setAuthMode("login");
       showToast(t("recoverySuccess"));
@@ -5776,6 +5813,9 @@ document
   .querySelector("#recovery-send-code")
   .addEventListener("click", sendRecoveryCode);
 document.querySelector("#recovery-form").addEventListener("submit", submitRecovery);
+document
+  .querySelector("#recovery-dialog")
+  .addEventListener("close", stopRecoveryResendCountdown);
 document.querySelector("#reset-password-form").addEventListener("submit", submitPasswordReset);
 document.querySelector("#account-logout").addEventListener("click", logout);
 

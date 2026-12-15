@@ -6,6 +6,7 @@ const {
   updateUser,
   profileOf,
   hashRecoveryCode,
+  failUpstream,
   fail,
 } = require("../_lib/auth");
 
@@ -36,7 +37,6 @@ module.exports = async (req, res) => {
     });
     return json(res, 200, { account: profileOf(result) });
   } catch (error) {
-    console.error("recovery code update failed", error.message);
-    return fail(res, 500, "server_error");
+    return failUpstream(res, "recovery code update failed", error);
   }
 };

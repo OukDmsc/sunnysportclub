@@ -11,6 +11,7 @@ const {
   isAdminAccount,
   isStaffAccount,
   coachTeams,
+  failUpstream,
   fail,
 } = require("../../_lib/auth");
 
@@ -93,8 +94,7 @@ async function create(req, res, cfg) {
     if (created.conflict) return fail(res, 409, "username_exists");
     return json(res, 200, { account: publicAccount(created.user, { withContact: admin }) });
   } catch (error) {
-    console.error("account create failed", error.message);
-    return fail(res, 500, "server_error");
+    return failUpstream(res, "account create failed", error);
   }
 }
 
@@ -106,7 +106,6 @@ module.exports = async (req, res) => {
     if (req.method === "POST") return await create(req, res, cfg);
     return fail(res, 405, "method_not_allowed");
   } catch (error) {
-    console.error("accounts failed", error.message);
-    return fail(res, 500, "server_error");
+    return failUpstream(res, "accounts failed", error);
   }
 };

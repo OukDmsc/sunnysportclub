@@ -55,11 +55,21 @@ member data stay in browser local storage. API routes are Vercel Functions.
     accounts on a 401 from `/api/auth/login`.
 13. Session tokens are 30-day HS256 JWTs in
     `localStorage["sunny-session-token"]`, signed with `AUTH_SECRET`. Clearing
-    the token on logout is required. Do not log tokens or passwords.
+    the token on logout is required. Do not log tokens or passwords. Tokens
+    include an `sv` session-version claim; `requireAccount` rejects a token whose
+    `sv` differs from `app_metadata.sessionVersion`. Increment that version on
+    every password reset (self-service and admin) so old sessions stop working.
 14. Server-side account role rules must mirror the UI: only an owner sets
     `systemRole`; admins and coaches assign team roles; a coach cannot assign
     Coach or manage other teams; an account manages only one team. Keep
     `api/_lib/auth.js` authoritative for account writes.
+15. Recovery codes are one-time. After a successful reset, clear the SMS, email,
+    and backup recovery hashes and expiry fields. Keep the generic `200` response
+    for `/api/auth/recovery/request` so account existence is not disclosed. A
+    backup code saved in My Account must keep working even when Infobip is down.
+16. Keep `/api/health`, the daily Vercel cron in `vercel.json`, and the
+    `public.keepalive` table. They prevent a free Supabase project from pausing
+    after a week without database activity.
 
 ## Content shapes
 
@@ -110,8 +120,12 @@ node --check api/_lib/auth.js
 node --check api/auth/login.js
 node --check api/auth/register.js
 node --check api/auth/session.js
+node --check api/auth/recover.js
+node --check api/auth/recovery.js
+node --check api/auth/recovery/request.js
 node --check api/auth/accounts/index.js
 node --check "api/auth/accounts/[id].js"
+node --check api/health.js
 ```
 
 Then serve the app and verify in a browser. Shared accounts need the API:

@@ -313,6 +313,11 @@ function appMetadataOf(user) {
     : {};
 }
 
+function sessionVersionOf(user) {
+  const version = Number(appMetadataOf(user).sessionVersion);
+  return Number.isInteger(version) && version >= 0 ? version : 0;
+}
+
 function profileOf(user) {
   const meta = metadataOf(user);
   const app = appMetadataOf(user);
@@ -338,6 +343,7 @@ function profileOf(user) {
     teamCreationUsed: Boolean(app.teamCreationUsed),
     contactVerified: Boolean(app.contactVerified),
     hasRecovery: Boolean(app.recoveryHash),
+    sessionVersion: sessionVersionOf(user),
     createdAt: user.created_at || "",
   };
 }
@@ -411,6 +417,7 @@ async function createUser(cfg, { email, password, name, username, contact, conta
         teamCreationRole: "",
         teamCreationUsed: false,
         contactVerified: false,
+        sessionVersion: 0,
         ...(appMeta || {}),
       },
     },
@@ -480,6 +487,7 @@ function signSession(cfg, account) {
     JSON.stringify({
       sub: account.id,
       usr: account.username,
+      sv: Number(account.sessionVersion) || 0,
       iat: issuedAt,
       exp: issuedAt + SESSION_LIFETIME_SECONDS,
     }),
@@ -526,6 +534,7 @@ async function requireAccount(req, cfg) {
   if (!claims) return null;
   const user = await getUser(cfg, claims.sub);
   if (!user) return null;
+  if ((Number(claims.sv) || 0) !== sessionVersionOf(user)) return null;
   return { user, account: profileOf(user) };
 }
 
@@ -565,6 +574,22 @@ function resetRateLimit(key) {
 
 function fail(res, status, error, extra = {}) {
   return json(res, status, { error, ...extra });
+}
+
+function rateLimited(res, retryAfterSeconds = 60) {
+  res.setHeader("Retry-After", String(Math.max(1, Math.round(retryAfterSeconds))));
+  return fail(res, 429, "rate_limited");
+}
+
+function isUpstreamError(error) {
+  return /fetch failed|supabase_(list|get|update|create)_failed|network|timeout|aborted/i.test(
+    String(error?.message || ""),
+  );
+}
+
+function failUpstream(res, context, error) {
+  console.error(context, error?.message || "unknown_error");
+  return fail(res, 503, "service_unavailable");
 }
 
 module.exports = {
@@ -610,5 +635,9 @@ module.exports = {
   coachTeams,
   rateLimitHit,
   resetRateLimit,
+  sessionVersionOf,
+  isUpstreamError,
+  rateLimited,
+  failUpstream,
   fail,
 };

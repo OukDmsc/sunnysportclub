@@ -9,6 +9,8 @@ const {
   verifyRecoveryDeliveryCode,
   rateLimitHit,
   resetRateLimit,
+  rateLimited,
+  failUpstream,
   fail,
 } = require("../_lib/auth");
 
@@ -27,13 +29,15 @@ module.exports = async (req, res) => {
   const identifier = String(body.identifier || "").trim();
   const code = String(body.code || "").trim();
   const password = String(body.password || "");
-  if (!identifier || !code) return fail(res, 400, "missing_credentials");
+  if (!identifier || identifier.length > 254 || !code) {
+    return fail(res, 400, "missing_credentials");
+  }
   if (code.length > 64) return fail(res, 400, "invalid_recovery_code");
   if (password.length < 8 || password.length > 128) return fail(res, 400, "weak_password");
 
   const bucketKey = `recover:${getIp(req)}:${identifier.toLowerCase()}`;
   if (rateLimitHit(bucketKey, 8, 15 * 60 * 1000)) {
-    return fail(res, 429, "rate_limited");
+    return rateLimited(res, 15 * 60);
   }
 
   try {
@@ -58,33 +62,25 @@ module.exports = async (req, res) => {
     const valid = smsCodeValid || emailCodeValid || recoveryCodeValid;
     if (!valid) return fail(res, 401, "invalid_recovery");
 
+    const nextVersion = (Number(appMetadata.sessionVersion) || 0) + 1;
     await updateUser(cfg, user.id, {
       password,
-      ...(smsCodeValid || emailCodeValid
-        ? {
-            appMetadata: {
-              ...(smsCodeValid
-                ? {
-                    smsRecoveryHash: null,
-                    smsRecoveryExpiresAt: null,
-                    smsRecoverySentAt: null,
-                  }
-                : {}),
-              ...(emailCodeValid
-                ? {
-                    emailRecoveryHash: null,
-                    emailRecoveryExpiresAt: null,
-                    emailRecoverySentAt: null,
-                  }
-                : {}),
-            },
-          }
-        : {}),
+      appMetadata: {
+        smsRecoveryHash: null,
+        smsRecoveryExpiresAt: null,
+        smsRecoverySentAt: null,
+        emailRecoveryHash: null,
+        emailRecoveryExpiresAt: null,
+        emailRecoverySentAt: null,
+        recoveryHash: null,
+        recoveryUpdatedAt: null,
+        sessionVersion: nextVersion,
+        passwordUpdatedAt: new Date().toISOString(),
+      },
     });
     resetRateLimit(bucketKey);
     return json(res, 200, { ok: true });
   } catch (error) {
-    console.error("account recovery failed", error.message);
-    return fail(res, 500, "server_error");
+    return failUpstream(res, "account recovery failed", error);
   }
 };

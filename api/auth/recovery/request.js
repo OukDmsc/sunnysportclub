@@ -8,16 +8,25 @@ const {
   getIp,
   findUserByIdentifier,
   profileOf,
+  normalizeEmail,
+  isReservedEmail,
   updateUser,
   hashRecoveryDeliveryCode,
   sendInfobipSms,
   sendInfobipEmail,
   rateLimitHit,
+  rateLimited,
+  failUpstream,
   fail,
 } = require("../../_lib/auth");
 
 const CODE_LIFETIME_MS = 10 * 60 * 1000;
 const RESEND_DELAY_MS = 60 * 1000;
+const GENERIC_RESPONSE = {
+  ok: true,
+  expiresIn: CODE_LIFETIME_MS / 1000,
+  resendAfter: RESEND_DELAY_MS / 1000,
+};
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return fail(res, 405, "method_not_allowed");
@@ -36,24 +45,39 @@ module.exports = async (req, res) => {
   const identifier = String(body.identifier || "").trim();
   if (!identifier || identifier.length > 254) return fail(res, 400, "invalid_identifier");
   if (rateLimitHit(`recovery:${getIp(req)}`, 6, 15 * 60 * 1000)) {
-    return fail(res, 429, "rate_limited");
+    return rateLimited(res, 15 * 60);
   }
 
   try {
     const user = await findUserByIdentifier(cfg, identifier);
-    const account = user ? profileOf(user) : null;
+    if (!user) return json(res, 200, GENERIC_RESPONSE);
+    const account = profileOf(user);
     let delivery = "";
-    if (account?.contactType === "email" && account.email) delivery = "email";
-    else if (account?.contactType === "phone" && account.phone) delivery = "sms";
-    if (!user || !delivery) return json(res, 200, { ok: true });
+    let destination = "";
+    if (account.contactType === "email" && account.email) {
+      delivery = "email";
+      destination = account.email;
+    } else if (account.contactType === "phone" && account.phone) {
+      delivery = "sms";
+      destination = account.phone;
+    } else {
+      const accountEmail = normalizeEmail(user.email || "");
+      if (accountEmail && !isReservedEmail(accountEmail)) {
+        delivery = "email";
+        destination = accountEmail;
+      }
+    }
+    if (!delivery) return json(res, 200, GENERIC_RESPONSE);
 
     const infobip = delivery === "email" ? getInfobipEmailConfig() : getInfobipConfig();
-    if (!infobip) return json(res, 200, { ok: true });
+    if (!infobip) return json(res, 200, GENERIC_RESPONSE);
 
     const now = Date.now();
     const sentAtKey = `${delivery}RecoverySentAt`;
     const lastSentAt = Number(user.app_metadata?.[sentAtKey]) || 0;
-    if (now - lastSentAt < RESEND_DELAY_MS) return json(res, 200, { ok: true });
+    if (now - lastSentAt < RESEND_DELAY_MS) {
+      return json(res, 200, GENERIC_RESPONSE);
+    }
 
     const code = String(crypto.randomInt(100000, 1000000));
     const recoveryHash = hashRecoveryDeliveryCode(cfg, user.id, code);
@@ -72,14 +96,14 @@ module.exports = async (req, res) => {
       if (delivery === "email") {
         response = await sendInfobipEmail(
           infobip,
-          account.email,
+          destination,
           "Sunny Sport Club password reset",
           `Your Sunny Sport Club password reset code is ${code}. It expires in 10 minutes.`,
         );
       } else {
         response = await sendInfobipSms(
           infobip,
-          account.phone,
+          destination,
           `Your Sunny Sport Club password reset code is ${code}. It expires in 10 minutes.`,
         );
       }
@@ -88,18 +112,22 @@ module.exports = async (req, res) => {
       await updateUser(cfg, user.id, {
         appMetadata: { [hashKey]: null, [expiresAtKey]: null },
       });
-      return json(res, 200, { ok: true });
+      return json(res, 200, GENERIC_RESPONSE);
     }
 
     if (!response.ok) {
-      console.error("Infobip password recovery request failed.", `http_${response.status}`);
+      const detail = await response.text().catch(() => "");
+      console.error(
+        "Infobip password recovery request failed.",
+        `http_${response.status}`,
+        detail.slice(0, 300),
+      );
       await updateUser(cfg, user.id, {
         appMetadata: { [hashKey]: null, [expiresAtKey]: null },
       });
     }
-    return json(res, 200, { ok: true });
+    return json(res, 200, GENERIC_RESPONSE);
   } catch (error) {
-    console.error("Password recovery request failed.", error.message);
-    return fail(res, 500, "server_error");
+    return failUpstream(res, "Password recovery request failed.", error);
   }
 };

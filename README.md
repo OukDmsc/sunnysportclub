@@ -26,6 +26,7 @@ This project is a browser-based club management interface built with plain HTML,
 - Team management and administration controls
 - Self-service member sign-up with a real email address or international phone number
 - Sign in with email, phone number, or username
+- Self-service password recovery by email/SMS code or a saved backup code
 - **Shared accounts across devices** (phone, tablet, PC) through Supabase Auth
 - Public team, booking, shop, and contact pages; sign-in is required for account settings and staff tools
 - Animated, colourful welcome screen after sign-in with the member's name and role
@@ -60,8 +61,11 @@ This project is a browser-based club management interface built with plain HTML,
 │   └── photos/        ← put staff/player photos here
 ├── api/
 │   ├── _lib/auth.js   ← shared server helpers (never exposed as a route)
-│   └── auth/          ← register, login, session, account management
-├── vercel.json        ← API region (Seoul)
+│   ├── health.js      ← Supabase keepalive and status check
+│   └── auth/          ← register, login, session, recovery, account management
+├── supabase/
+│   └── migrations/    ← keepalive table used by the daily health check
+├── vercel.json        ← API region (Seoul) and daily health cron
 ├── .env.example       ← list of required secrets (no values)
 ├── AGENTS.md          ← instructions for VS Code AI agents
 ├── .gitignore
@@ -154,12 +158,73 @@ the recovery dialog instead.
 `data/`, or any file committed to Git. `.env.local` is already gitignored.
 `api/_lib/` is not deployed as a public route.
 
-Forgot-password recovery sends a six-digit code to the email address or phone
-number registered on the account. Codes expire after 10 minutes and can only be
-used once. Configure the shared `INFOBIP_API_KEY` and `INFOBIP_BASE_URL`, plus
-the matching `INFOBIP_EMAIL_SENDER` or `INFOBIP_SENDER`, in Vercel for Production
-and Preview. The API response does not disclose whether an account or contact
-exists.
+### Password recovery
+
+Members reset a forgotten password from **Forgot password?** on the sign-in
+screen:
+
+1. Enter the username, email address, or phone number on the account.
+2. Tap **Send verification code**. A six-digit code is sent through Infobip to
+   the registered email address or phone number.
+3. Enter the code and choose a new password.
+
+Details:
+
+- Codes expire after **10 minutes** and can only be used once.
+- A member can also enter a private backup recovery code saved in **My Account**.
+  This works even when email or SMS delivery is unavailable.
+- After a successful reset, every outstanding recovery code is cleared and all
+  existing sessions for that account are invalidated. The member must sign in
+  again with the new password.
+- The API always returns a generic response, so it does not disclose whether an
+  account or contact exists.
+- If Infobip is not configured, the request returns `503` and the dialog shows
+  the club's Telegram and phone links instead.
+
+Configure the shared `INFOBIP_API_KEY` and `INFOBIP_BASE_URL`, plus the matching
+`INFOBIP_EMAIL_SENDER` or `INFOBIP_SENDER`, in Vercel for Production and Preview.
+
+### Keeping Supabase awake
+
+Free Supabase projects pause after about a week without database activity. When
+a project is paused, sign-in and password recovery fail until it is restored.
+
+- `vercel.json` schedules `/api/health` once a day at 03:00 UTC.
+- The health check reads `public.keepalive`, which counts as database activity.
+- Apply `supabase/migrations/20261127000000_keepalive.sql` once to create the
+  table. It is safe to run more than once.
+- Check the current state at `/api/health`. It returns
+  `{ "ok": true, "supabase": "up", "recovery": "configured" }` when everything
+  is ready.
+
+If a project does pause, restore it from the Supabase dashboard, or with the
+Management API:
+
+```bash
+curl -X POST "https://api.supabase.com/v1/projects/<project-ref>/restore" \
+  -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN"
+```
+
+## Troubleshooting sign-in and recovery
+
+Start with the health check:
+
+```bash
+curl https://sunnysportclub.vercel.app/api/health
+```
+
+| Response | Meaning | Fix |
+| --- | --- | --- |
+| `supabase: "up"`, `recovery: "configured"` | Ready | None |
+| `supabase: "down"` or `http_*` | Supabase is paused, deleted, or unreachable | Restore the project or check `SUPABASE_URL` |
+| `supabase: "not_configured"` | Missing `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, or `AUTH_SECRET` | Add them in Vercel |
+| `recovery: "not_configured"` | Missing Infobip settings | Add `INFOBIP_API_KEY`, `INFOBIP_BASE_URL`, and a sender, then redeploy |
+| `recovery: "partial"` | Only one delivery channel is configured | Add the missing email or SMS sender; `recoveryEmail` and `recoverySms` show which channels work |
+| Login returns `503 service_unavailable` | The API cannot reach Supabase | Fix Supabase; the browser falls back to local accounts in the meantime |
+
+If the API is unreachable, the app still allows local browser accounts as a
+temporary fallback. Shared accounts and password recovery always need Supabase
+and the API.
 
 ## Edit content without coding
 
